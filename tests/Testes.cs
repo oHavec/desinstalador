@@ -33,6 +33,9 @@ public class Testes
     [InlineData("Bitwarden", "Bitwarden Inc.")]
     [InlineData("Dell SupportAssist", "Dell Inc.")]
     [InlineData("Microsoft OneDrive", "Microsoft Corporation")]
+    [InlineData("NVIDIA App 11.0", "NVIDIA Corporation")]
+    [InlineData("AMD Install Manager", "Advanced Micro Devices, Inc.")]
+    [InlineData("AMD Privacy View", "Eyeware Tech SA")]
     [InlineData("Coisa estranha", null)]
     public void Cuidado(string nome, string? fab) => Assert.Equal(Classe.Cuidado, C(P(nome, fab)));
 
@@ -41,7 +44,6 @@ public class Testes
     [InlineData("Driver Booster 11", "IObit")]
     [InlineData("VLC media player", "VideoLAN")]
     [InlineData("GitHub Desktop", "GitHub, Inc.")]
-    [InlineData("NVIDIA App 11.0", "NVIDIA Corporation")]
     [InlineData("Mozilla Firefox (x64 pt-BR)", "Mozilla")]
     [InlineData("JavaScript Editor", "Alguém")]
     [InlineData("WinRAR 7.01 (64-bit)", "win.rar GmbH")]
@@ -132,5 +134,66 @@ public class Testes
         Assert.Contains("confirmada", r["Misto"].Explicacao);
         Assert.Equal("Há 1 mês", UltimoUso.Texto(r[zip.Id], DateTime.Now));
         Assert.Equal("Sem registro", UltimoUso.Texto(r["Velho"], DateTime.Now));
+    }
+
+    static string? Achar(string c) => c.ToLowerInvariant() switch
+    {
+        "msiexec.exe" or "msiexec" => @"C:\Windows\System32\msiexec.exe",
+        @"c:\program files\app\un.exe" => @"C:\Program Files\App\un.exe",
+        _ => null,
+    };
+    const string Guid1 = "{12345678-ABCD-1234-ABCD-1234567890AB}";
+
+    [Theory]
+    [InlineData("\"C:\\Program Files\\App\\un.exe\" /a b", null, true, "/a b", false)]
+    [InlineData(@"C:\Program Files\App\un.exe /a", null, true, "/a", false)]
+    [InlineData(@"C:\Program Files\App\un.exe", @"C:\Program Files\App\un.exe /S", true, "/S", true)]
+    [InlineData(@"C:\Program Files\App\un.exe", @"C:\Program Files\App\un.exe /S", false, "", false)]
+    [InlineData("MsiExec.exe /I" + Guid1, null, true, "/x" + Guid1 + " /norestart /qb", true)]
+    [InlineData("MsiExec.exe /X" + Guid1, null, false, "/x" + Guid1 + " /norestart", false)]
+    public void MontaComando(string normal, string? quieto, bool semJanelas, string args, bool esperado)
+    {
+        var c = MontadorDeComando.Montar(P("App") with { ComandoDesinstalar = normal, ComandoSilencioso = quieto }, semJanelas, Achar);
+        Assert.Equal((args, esperado), (c!.Argumentos, c.SemJanelas));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("\"C:\\sumiu\\un.exe\" /S")]
+    [InlineData(@"C:\Program Files\Outro\un.exe /S")]
+    [InlineData("MsiExec.exe /I sem codigo")]
+    [InlineData("evil.exe /x")]
+    public void RecusaComandoSemConfianca(string? comando) =>
+        Assert.Null(MontadorDeComando.Montar(P("App") with { ComandoDesinstalar = comando }, true, Achar));
+
+    static string Release(string tag, string digest, string url = "https://github.com/eu/app/releases/download/v1/Desinstalador.exe") =>
+        $$"""{"tag_name":"{{tag}}","assets":[{"name":"Desinstalador.exe","size":3,"digest":"{{digest}}","browser_download_url":"{{url}}"}]}""";
+    static readonly string Hash = "sha256:" + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData("abc"u8));
+
+    [Fact]
+    public void SoAceitaVersaoMaiorEConfiavel()
+    {
+        var atual = new Version(0, 2, 0);
+        Assert.NotNull(Atualizacao.Escolher(Release("v0.10.0", Hash), atual, "eu/app"));
+        Assert.Null(Atualizacao.Escolher(Release("v0.2.0", Hash), atual, "eu/app"));
+        Assert.Null(Atualizacao.Escolher(Release("v0.1.9", Hash), atual, "eu/app"));
+        Assert.Null(Atualizacao.Escolher(Release("v0.3.0", ""), atual, "eu/app"));
+        Assert.Null(Atualizacao.Escolher(Release("v0.3.0", Hash, "https://outro.com/Desinstalador.exe"), atual, "eu/app"));
+    }
+
+    [Theory]
+    [InlineData("abc", true, "abc")]
+    [InlineData("abd", false, "velho")]
+    [InlineData("ab", false, "velho")]
+    public void SoTrocaSeOArquivoConferir(string baixado, bool troca, string final)
+    {
+        var pasta = Directory.CreateTempSubdirectory().FullName;
+        var (novo, destino) = (Path.Combine(pasta, "n"), Path.Combine(pasta, "d"));
+        File.WriteAllText(novo, baixado); File.WriteAllText(destino, "velho");
+        var v = Atualizacao.Escolher(Release("v1.0.0", Hash), new(0, 2, 0), "eu/app")!;
+        Assert.Equal(troca, Atualizacao.Trocar(novo, destino, v));
+        Assert.Equal(final, File.ReadAllText(destino));
+        Directory.Delete(pasta, true);
     }
 }

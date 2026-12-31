@@ -21,6 +21,21 @@ static class LeitorRegistro
             .Select(g => g.First()).ToList();
     }
 
+    /// <summary>Confere se o registro do programa ainda existe, para saber se a desinstalação terminou.</summary>
+    public static bool AindaRegistrado(string id)
+    {
+        var i = id.IndexOf('|');
+        var (hive, visao) = id[..i] switch
+        {
+            "HKLM64" => (RegistryHive.LocalMachine, RegistryView.Registry64),
+            "HKLM32" => (RegistryHive.LocalMachine, RegistryView.Registry32),
+            _ => (RegistryHive.CurrentUser, RegistryView.Default),
+        };
+        using var raiz = RegistryKey.OpenBaseKey(hive, visao);
+        using var k = raiz.OpenSubKey($@"{Chave}\{id[(i + 1)..]}");
+        return k is not null && Texto(k, "DisplayName") is not null;
+    }
+
     static void LerRaiz(RegistryHive hive, RegistryView visao, string prefixo, List<Programa> lista)
     {
         using var raiz = RegistryKey.OpenBaseKey(hive, visao);
@@ -54,6 +69,7 @@ static class LeitorRegistro
             TamanhoBytes = Numero(k, "EstimatedSize") is > 0 and var kb ? kb * 1024 : null,
             Pasta = Pastas.DescobrirPasta(Texto(k, "InstallLocation"), icone, comando),
             ComandoDesinstalar = comando,
+            ComandoSilencioso = Texto(k, "QuietUninstallString"),
             Icone = icone,
             Oculto = Numero(k, "SystemComponent") == 1 || Texto(k, "ParentKeyName") is not null
                   || (tipo is not null && (tipo.Contains("Update") || tipo.Contains("Hotfix"))),

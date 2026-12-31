@@ -1,0 +1,28 @@
+# Publica uma versão quando o número em src/App/App.csproj muda na branch main.
+name: Publicar
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test tests
+      - run: ./publicar.sh
+      - name: Criar a versão
+        run: |
+          v="v$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/App/App.csproj)"
+          if gh release view "$v" >/dev/null 2>&1; then echo "$v já existe"; exit 0; fi
+          gh release create "$v" publicado/Desinstalador.exe --target "$GITHUB_SHA" --title "$v" --generate-notes

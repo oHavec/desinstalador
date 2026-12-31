@@ -3,7 +3,7 @@
   <assemblyIdentity version="0.1.0.0" name="Desinstalador"/>
   <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
     <security><requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
-      <requestedExecutionLevel level="asInvoker" uiAccess="false"/>
+      <requestedExecutionLevel level="highestAvailable" uiAccess="false"/>
     </requestedPrivileges></security>
   </trustInfo>
   <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1"><application>

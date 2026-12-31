@@ -19,6 +19,7 @@ public record Programa
     /// <summary>Pasta exclusiva do programa, já sem pastas compartilhadas como Program Files.</summary>
     public string? Pasta { get; init; }
     public string? ComandoDesinstalar { get; init; }
+    public string? ComandoSilencioso { get; init; }
     public string? Icone { get; init; }
     /// <summary>Componente que o próprio Windows esconde da lista de aplicativos.</summary>
     public bool Oculto { get; init; }

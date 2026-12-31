@@ -21,7 +21,8 @@ public partial class JanelaPrincipal : Window
     public JanelaPrincipal()
     {
         InitializeComponent();
-        Loaded += async (_, _) => await Carregar();
+        Title += " " + typeof(JanelaPrincipal).Assembly.GetName().Version!.ToString(3);
+        Loaded += async (_, _) => { _ = BuscarVersaoNova(); await Carregar(); };
         Closed += (_, _) => _cancelar.Cancel();
     }
 
@@ -69,7 +70,7 @@ public partial class JanelaPrincipal : Window
         try
         {
             evidencias = LeitorUso.Ler(out var atividade);
-            if (!atividade) avisos.Add("Parte do histórico de uso não está disponível.");
+            if (!atividade) avisos.Add("Histórico de uso incompleto.");
         }
         catch (Exception) { avisos.Add("Não consegui ler o histórico de uso."); }
 
@@ -104,6 +105,8 @@ public partial class JanelaPrincipal : Window
         if (FPode.IsChecked == true && i.Classe != Classe.PodeApagar) return false;
         if (FCuidado.IsChecked == true && i.Classe != Classe.Cuidado) return false;
         if (FNao.IsChecked == true && i.Classe != Classe.NaoApagar) return false;
+        if (OComuns.IsChecked == true && i.Programa.Origem != Origem.Comum) return false;
+        if (OLoja.IsChecked == true && i.Programa.Origem != Origem.Loja) return false;
         var busca = Busca.Text.Trim();
         return busca == "" || Tem(i.Nome) || Tem(i.Programa.Fabricante);
 
@@ -113,7 +116,8 @@ public partial class JanelaPrincipal : Window
 
     void AtualizarContagens()
     {
-        var visiveis = _itens.Where(i => !i.Programa.Oculto || MostrarOcultos.IsChecked == true).ToList();
+        var visiveis = _itens.Where(i => (!i.Programa.Oculto || MostrarOcultos.IsChecked == true)
+            && (OTodas.IsChecked == true || i.Programa.Origem == (OLoja.IsChecked == true ? Origem.Loja : Origem.Comum))).ToList();
         int N(Classe c) => visiveis.Count(i => i.Classe == c);
         FTodos.Content = $"Todos  {visiveis.Count}";
         FPode.Content = $"Pode apagar  {N(Classe.PodeApagar)}";
@@ -130,6 +134,7 @@ public partial class JanelaPrincipal : Window
     void AtualizarMarcados()
     {
         var m = _itens.Where(i => i.Marcado).ToList();
+        BotaoDesinstalar.IsEnabled = BotaoLimpar.IsEnabled = m.Count > 0;
         var total = m.Sum(i => i.Tamanho ?? 0);
         Marcados.Text = m.Count == 0 ? "Nenhum programa marcado"
             : (m.Count == 1 ? "1 programa marcado" : $"{m.Count} programas marcados")
@@ -161,6 +166,31 @@ public partial class JanelaPrincipal : Window
         if (e.Key != Key.Space || e.OriginalSource is CheckBox || Lista.SelectedItem is not ItemPrograma i) return;
         i.Marcado = !i.Marcado;
         e.Handled = true;
+    }
+
+    void Desmarcar_Click(object s, RoutedEventArgs e) => _itens.ForEach(i => i.Marcado = false);
+
+    async void Desinstalar_Click(object s, RoutedEventArgs e)
+    {
+        var janela = new JanelaDesinstalar(_itens.Where(i => i.Marcado).ToList()) { Owner = this };
+        janela.ShowDialog();
+        if (!janela.Executou) return;
+        _itens.ForEach(i => i.Marcado = false);
+        await Carregar();
+    }
+
+    async Task BuscarVersaoNova()
+    {
+        if (await Atualizador.Atualizar() is not { } v) return;
+        BotaoReiniciar.Content = $"Abrir a versão {v}";
+        BotaoReiniciar.ToolTip = "A versão nova já foi instalada e vale a partir da próxima abertura.";
+        BotaoReiniciar.Visibility = Visibility.Visible;
+    }
+
+    void Reiniciar_Click(object s, RoutedEventArgs e)
+    {
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Atualizador.Executavel) { UseShellExecute = true });
+        Close();
     }
 
     async void Atualizar_Click(object s, RoutedEventArgs e) => await Carregar();

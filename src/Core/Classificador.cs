@@ -34,8 +34,11 @@ public static partial class Classificador
     [GeneratedRegex(@"onedrive|dropbox|google drive|icloud|\bbackup\b|\bmega(sync)?\b", Op)]
     private static partial Regex Nuvem();
 
-    [GeneratedRegex(@"^python\b|^node\.?js|^git($| )|\bjava\b|\bjdk\b|\bjre\b|windows sdk|software development kit|windows subsystem for linux|subsistema do windows para linux|^docker|virtualbox|vmware|\bsql server\b|\bmysql\b|postgresql", Op)]
+    [GeneratedRegex(@"^python\b|^node\.?js|^git($| )|\bjava\b|\bjdk\b|\bjre\b|windows sdk|software development kit|windows subsystem for linux|subsistema do windows para linux|^docker|android sdk|virtualbox|vmware|\bsql server\b|\bmysql\b|postgresql", Op)]
     private static partial Regex Ferramenta();
+
+    [GeneratedRegex(@"^(amd|nvidia|intel(\(r\)|®)?)\s", Op)]
+    private static partial Regex AcompanhaDriver();
 
     [GeneratedRegex(@"^(dell|hp|hewlett|lenovo|asus|acer|samsung electronics|micro-star|msi$|gigabyte|positivo|vaio|lg electronics)", Op)]
     private static partial Regex FabricanteDoPc();
@@ -97,6 +100,7 @@ public static partial class Classificador
         if (Nuvem().IsMatch(nome)) return Cuidado("Sincroniza ou guarda arquivos. Confira se tudo já está salvo.");
         if (Ferramenta().IsMatch(nome)) return Cuidado("Outros programas ou projetos podem depender dele.");
         if (p.FamiliaPacote is { } e && PacoteExtensao().IsMatch(e)) return Cuidado("Dá suporte a formatos, idiomas ou jogos usados por outros aplicativos.");
+        if (AcompanhaDriver().IsMatch(nome)) return Cuidado("Acompanha o driver do processador ou da placa de vídeo. Você pode perder algum recurso.");
         if (FabricanteDoPc().IsMatch(fabricante)) return Cuidado("Pode ser do fabricante do computador e controlar teclas, bateria ou atualizações.");
         if (p.Oculto) return Cuidado("O Windows esconde este item da lista normal. Costuma ser parte de outro programa.");
         if (p.Origem == Origem.Comum && string.IsNullOrWhiteSpace(p.ComandoDesinstalar)) return Cuidado("Não tem um desinstalador registrado.");

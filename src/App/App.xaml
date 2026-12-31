@@ -1,4 +1,19 @@
 <Application x:Class="Desinstalador.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             StartupUri="JanelaPrincipal.xaml" ThemeMode="Light"/>
+             StartupUri="JanelaPrincipal.xaml" ThemeMode="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="Fundo" Color="#10151C"/>
+    <SolidColorBrush x:Key="Painel" Color="#171E27"/>
+    <SolidColorBrush x:Key="Realce" Color="#1F2A38"/>
+    <SolidColorBrush x:Key="Linha" Color="#2B3543"/>
+    <SolidColorBrush x:Key="Tinta" Color="#E8EDF3"/>
+    <SolidColorBrush x:Key="Suave" Color="#9DAABA"/>
+    <SolidColorBrush x:Key="Verde" Color="#74D8A4"/>
+    <SolidColorBrush x:Key="VerdeFundo" Color="#16372A"/>
+    <SolidColorBrush x:Key="Ambar" Color="#F2C265"/>
+    <SolidColorBrush x:Key="AmbarFundo" Color="#3B2E12"/>
+    <SolidColorBrush x:Key="Vermelho" Color="#F7A1A1"/>
+    <SolidColorBrush x:Key="VermelhoFundo" Color="#431E21"/>
+  </Application.Resources>
+</Application>

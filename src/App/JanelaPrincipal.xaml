@@ -1,12 +1,9 @@
 <Window x:Class="Desinstalador.JanelaPrincipal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Desinstalador" Width="1240" Height="780" MinWidth="900" MinHeight="500"
-        WindowStartupLocation="CenterScreen" Background="#F6F7F9" FontFamily="Segoe UI" FontSize="13" Language="pt-BR">
+        Title="Desinstalador" Width="1240" Height="780" MinWidth="1020" MinHeight="500"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}" FontFamily="Segoe UI" FontSize="13" Language="pt-BR">
   <Window.Resources>
-    <SolidColorBrush x:Key="Tinta" Color="#1B2430"/>
-    <SolidColorBrush x:Key="Suave" Color="#5B6675"/>
-    <SolidColorBrush x:Key="Linha" Color="#E3E7EC"/>
 
     <Style x:Key="Filtro" TargetType="RadioButton">
       <Setter Property="Margin" Value="0,0,8,0"/>
@@ -14,16 +11,16 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="B" Background="White" BorderBrush="{StaticResource Linha}" BorderThickness="1" CornerRadius="6" Padding="12,7">
+            <Border x:Name="B" Background="{StaticResource Painel}" BorderBrush="{StaticResource Linha}" BorderThickness="1" CornerRadius="6" Padding="12,7">
               <ContentPresenter/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#8A96A5"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="#1F5FBF"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Suave}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Tinta}"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="B" Property="Background" Value="#1B2430"/>
-                <Setter TargetName="B" Property="BorderBrush" Value="#1B2430"/>
-                <Setter Property="Foreground" Value="White"/>
+                <Setter TargetName="B" Property="Background" Value="{StaticResource Tinta}"/>
+                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Tinta}"/>
+                <Setter Property="Foreground" Value="{StaticResource Fundo}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -32,7 +29,7 @@
     </Style>
 
     <Style x:Key="Cabecalho" TargetType="DataGridColumnHeader">
-      <Setter Property="Background" Value="White"/>
+      <Setter Property="Background" Value="{StaticResource Painel}"/>
       <Setter Property="Foreground" Value="{StaticResource Suave}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="FontSize" Value="12"/>
@@ -70,14 +67,14 @@
     </Style>
 
     <Style x:Key="LinhaLista" TargetType="DataGridRow">
-      <Setter Property="Background" Value="White"/>
-      <Setter Property="BorderBrush" Value="#EEF1F4"/>
+      <Setter Property="Background" Value="{StaticResource Painel}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Linha}"/>
       <Setter Property="BorderThickness" Value="0,0,0,1"/>
       <Setter Property="AutomationProperties.Name" Value="{Binding Nome}"/>
       <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#F6F8FB"/></Trigger>
-        <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#EAF1FB"/></Trigger>
-        <DataTrigger Binding="{Binding Marcado}" Value="True"><Setter Property="Background" Value="#EAF1FB"/></DataTrigger>
+        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#1B2430"/></Trigger>
+        <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource Realce}"/></Trigger>
+        <DataTrigger Binding="{Binding Marcado}" Value="True"><Setter Property="Background" Value="{StaticResource Realce}"/></DataTrigger>
       </Style.Triggers>
     </Style>
   </Window.Resources>
@@ -89,12 +86,17 @@
 
     <DockPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+      <Grid Width="260" Margin="0,0,8,0">
+        <TextBox x:Name="Busca" Padding="10,7" VerticalContentAlignment="Center" TextChanged="Busca_Mudou" AutomationProperties.Name="Buscar programa"/>
+        <TextBlock x:Name="DicaBusca" Text="Buscar por nome ou fabricante" Foreground="{StaticResource Suave}" Margin="13,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+      </Grid>
+        <Button x:Name="BotaoReiniciar" Padding="14,7" Margin="0,0,8,0" FontWeight="SemiBold" Visibility="Collapsed" Click="Reiniciar_Click"/>
         <Button x:Name="BotaoAtualizar" Content="Atualizar lista" Padding="14,7" Margin="0,0,8,0" Click="Atualizar_Click"/>
         <Button x:Name="BotaoExportar" Content="Exportar lista" Padding="14,7" Click="Exportar_Click"/>
       </StackPanel>
       <StackPanel>
         <TextBlock Text="Programas instalados" FontSize="24" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
-        <TextBlock x:Name="Resumo" Text="Lendo os programas…" Foreground="{StaticResource Suave}" Margin="0,2,0,0"/>
+        <TextBlock x:Name="Resumo" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Lendo os programas…" Foreground="{StaticResource Suave}" Margin="0,2,0,0"/>
       </StackPanel>
     </DockPanel>
 
@@ -107,16 +109,18 @@
         <RadioButton x:Name="FCuidado" Style="{StaticResource Filtro}" Content="Cuidado" Click="Filtro_Mudou"/>
         <RadioButton x:Name="FNao" Style="{StaticResource Filtro}" Content="Não apagar" Click="Filtro_Mudou"/>
       </StackPanel>
-      <Grid Margin="8,0,0,0" Width="300" HorizontalAlignment="Left">
-        <TextBox x:Name="Busca" Padding="10,7" VerticalContentAlignment="Center" TextChanged="Busca_Mudou" AutomationProperties.Name="Buscar programa"/>
-        <TextBlock x:Name="DicaBusca" Text="Buscar por nome ou fabricante" Foreground="{StaticResource Suave}" Margin="13,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
-      </Grid>
+      <StackPanel Orientation="Horizontal">
+        <Border Width="1" Background="{StaticResource Linha}" Margin="4,4,12,4"/>
+        <RadioButton x:Name="OTodas" GroupName="Origem" Style="{StaticResource Filtro}" Content="Todas as origens" IsChecked="True" Click="Filtro_Mudou"/>
+        <RadioButton x:Name="OComuns" GroupName="Origem" Style="{StaticResource Filtro}" Content="Comuns" Click="Filtro_Mudou"/>
+        <RadioButton x:Name="OLoja" GroupName="Origem" Style="{StaticResource Filtro}" Content="Microsoft Store" Click="Filtro_Mudou"/>
+      </StackPanel>
     </DockPanel>
 
-    <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource Linha}" BorderThickness="1" CornerRadius="8" Padding="1">
+    <Border Grid.Row="2" Background="{StaticResource Painel}" BorderBrush="{StaticResource Linha}" BorderThickness="1" CornerRadius="8" Padding="1">
       <Grid>
         <DataGrid x:Name="Lista" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True"
-                  CanUserReorderColumns="False" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="White"
+                  CanUserReorderColumns="False" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="{StaticResource Painel}"
                   SelectionMode="Single" ColumnHeaderStyle="{StaticResource Cabecalho}" CellStyle="{StaticResource Celula}" RowStyle="{StaticResource LinhaLista}"
                   EnableRowVirtualization="True" VirtualizingPanel.ScrollUnit="Pixel" HorizontalScrollBarVisibility="Auto" PreviewKeyDown="Lista_Tecla">
           <DataGrid.Columns>
@@ -130,12 +134,12 @@
               <DataGridTemplateColumn.CellTemplate><DataTemplate>
                 <DockPanel>
                   <Grid Width="32" Height="32" Margin="0,0,12,0">
-                    <Border Background="#E3E7EC" CornerRadius="6">
+                    <Border Background="{StaticResource Linha}" CornerRadius="6">
                       <Border.Style><Style TargetType="Border">
                         <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers><DataTrigger Binding="{Binding Icone}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                       </Style></Border.Style>
-                      <TextBlock Text="{Binding Inicial}" Foreground="#5B6675" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                      <TextBlock Text="{Binding Inicial}" Foreground="{StaticResource Suave}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <Image Source="{Binding Icone}"/>
                   </Grid>
@@ -149,12 +153,14 @@
             <DataGridTemplateColumn Header="Classificação" Width="3*" MinWidth="220" SortMemberPath="Classe">
               <DataGridTemplateColumn.CellTemplate><DataTemplate>
                 <StackPanel>
-                  <TextBlock x:Name="Etiqueta" Text="{Binding ClasseTexto}" FontWeight="SemiBold" Foreground="#1B7A43"/>
+                  <Border x:Name="Pilula" Background="{StaticResource VerdeFundo}" CornerRadius="9" Padding="8,1,8,2" HorizontalAlignment="Left" Margin="0,0,0,3">
+                    <TextBlock x:Name="Etiqueta" Text="{Binding ClasseTexto}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Verde}"/>
+                  </Border>
                   <TextBlock Text="{Binding Motivo}" FontSize="12" Foreground="{StaticResource Suave}" TextWrapping="Wrap"/>
                 </StackPanel>
                 <DataTemplate.Triggers>
-                  <DataTrigger Binding="{Binding Classe}" Value="Cuidado"><Setter TargetName="Etiqueta" Property="Foreground" Value="#9A5B00"/></DataTrigger>
-                  <DataTrigger Binding="{Binding Classe}" Value="NaoApagar"><Setter TargetName="Etiqueta" Property="Foreground" Value="#B3261E"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Classe}" Value="Cuidado"><Setter TargetName="Etiqueta" Property="Foreground" Value="{StaticResource Ambar}"/><Setter TargetName="Pilula" Property="Background" Value="{StaticResource AmbarFundo}"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Classe}" Value="NaoApagar"><Setter TargetName="Etiqueta" Property="Foreground" Value="{StaticResource Vermelho}"/><Setter TargetName="Pilula" Property="Background" Value="{StaticResource VermelhoFundo}"/></DataTrigger>
                 </DataTemplate.Triggers>
               </DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
@@ -166,7 +172,7 @@
                 </StackPanel>
                 <DataTemplate.Triggers>
                   <DataTrigger Binding="{Binding UsoDetalhe}" Value=""><Setter TargetName="Data" Property="Visibility" Value="Collapsed"/></DataTrigger>
-                  <DataTrigger Binding="{Binding Confianca}" Value="Desconhecido"><Setter TargetName="Quando" Property="Foreground" Value="#5B6675"/></DataTrigger>
+                  <DataTrigger Binding="{Binding Confianca}" Value="Desconhecido"><Setter TargetName="Quando" Property="Foreground" Value="{StaticResource Suave}"/></DataTrigger>
                 </DataTemplate.Triggers>
               </DataTemplate></DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
@@ -180,8 +186,9 @@
     </Border>
 
     <DockPanel Grid.Row="3" Margin="2,12,2,0">
-      <TextBlock DockPanel.Dock="Right" Text="Esta versão só mostra a lista. Nada é apagado." Foreground="{StaticResource Suave}"/>
-      <TextBlock x:Name="Marcados" Text="Nenhum programa marcado" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
+      <Button x:Name="BotaoDesinstalar" DockPanel.Dock="Right" Content="Desinstalar marcados" Padding="18,8" FontWeight="SemiBold" IsEnabled="False" Click="Desinstalar_Click"/>
+      <Button x:Name="BotaoLimpar" DockPanel.Dock="Right" Content="Desmarcar todos" Padding="14,8" Margin="0,0,8,0" IsEnabled="False" Click="Desmarcar_Click"/>
+      <TextBlock x:Name="Marcados" VerticalAlignment="Center" Text="Nenhum programa marcado" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
     </DockPanel>
   </Grid>
 </Window>
