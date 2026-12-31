@@ -10,7 +10,7 @@
     <RootNamespace>Desinstalador</RootNamespace>
     <AssemblyName>Desinstalador</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <SatelliteResourceLanguages>pt-BR</SatelliteResourceLanguages>
     <InvariantGlobalization>false</InvariantGlobalization>
