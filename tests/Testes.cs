@@ -204,4 +204,80 @@ public class Testes
     [InlineData(null, false)]
     public void ReconheceProtecaoDoDisco(string? disco, bool esperado) =>
         Assert.Equal(esperado, ProtecaoDoSistema.Protege(disco is null ? null : [disco], 'C'));
+
+    static readonly Programa Absol = P("ABSOL", "absol-v2", @"C:\Users\ana\AppData\Local\Programs\absol-v2");
+
+    [Theory]
+    [InlineData("ABSOL", Ligacao.Certa)]
+    [InlineData("absol-v2", Ligacao.Certa)]
+    [InlineData("absol-v2-updater", Ligacao.Duvidosa)]
+    [InlineData("Absolute Software", Ligacao.Duvidosa)]
+    [InlineData("Microsoft", Ligacao.Nenhuma)]
+    [InlineData("Windows Defender", Ligacao.Nenhuma)]
+    [InlineData("Steam", Ligacao.Nenhuma)]
+    public void SobrasPeloNome(string nome, Ligacao esperada) =>
+        Assert.Equal(esperada, new AvaliadorDeSobras(Absol, []).Nome(nome));
+
+    [Fact]
+    public void SobrasRespeitamOutrosProgramas()
+    {
+        var vlc = P("VLC media player", "VideoLAN", @"C:\Program Files\VideoLAN\VLC");
+        var a = new AvaliadorDeSobras(vlc, []);
+        Assert.True(a.PastaCerta);
+        Assert.Equal(Ligacao.Duvidosa, a.Nome("VideoLAN"));
+        Assert.Equal(Ligacao.Certa, a.Nome("VLC", true));
+        Assert.Equal(Ligacao.Nenhuma, a.Nome("Movie Creator", true));
+        Assert.Equal(Ligacao.Certa, a.Alvo(@"C:\Program Files\VideoLAN\VLC\vlc.exe"));
+        Assert.Equal(Ligacao.Nenhuma, a.Alvo(@"C:\Program Files\VideoLAN\VLC\..\..\x.exe"));
+
+        var comOutro = new AvaliadorDeSobras(vlc, [P("Movie Creator", "VideoLAN", @"C:\Program Files\VideoLAN\VMC")]);
+        Assert.Equal(Ligacao.Nenhuma, comOutro.Nome("VideoLAN"));
+        Assert.True(comOutro.UsadaPorOutro(@"C:\Program Files\VideoLAN"));
+
+        // A Steam saiu, mas há um jogo dentro da pasta dela.
+        var steam = new AvaliadorDeSobras(P("Steam", "Valve", @"C:\Steam"), [P("Jogo", "E", @"C:\Steam\common\Jogo")]);
+        Assert.Null(steam.Pasta);
+    }
+
+    [Theory]
+    [InlineData("Jogo X", "Estúdio", @"D:\Jogos", false)]
+    [InlineData("Google Chrome", "Google LLC", @"C:\Program Files\Google\Chrome\Application", true)]
+    [InlineData("Google Chrome", "Google LLC", @"C:\Program Files\Google", false)]
+    public void PastaSoEhCertaSeLembrarONome(string nome, string fab, string pasta, bool certa) =>
+        Assert.Equal(certa, new AvaliadorDeSobras(P(nome, fab, pasta), []).PastaCerta);
+
+    [Theory]
+    [InlineData(TipoSobra.Pasta, @"C:\Users\ana\AppData\Roaming\ABSOL", null, true)]
+    [InlineData(TipoSobra.Pasta, @"C:\Users\ana\AppData\Roaming", null, false)]
+    [InlineData(TipoSobra.Pasta, @"C:\Users\ana\AppData\Roaming\Microsoft", null, false)]
+    [InlineData(TipoSobra.Pasta, @"C:\Program Files", null, false)]
+    [InlineData(TipoSobra.Pasta, @"C:\Windows\System32", null, false)]
+    [InlineData(TipoSobra.Atalho, @"C:\Users\ana\Desktop\ABSOL.lnk", null, true)]
+    [InlineData(TipoSobra.Atalho, @"C:\Users\ana\Desktop\foto.jpg", null, false)]
+    [InlineData(TipoSobra.ChaveRegistro, @"HKCU\Software\ABSOL", null, true)]
+    [InlineData(TipoSobra.ChaveRegistro, @"HKLM\SOFTWARE\WOW6432Node\VideoLAN\VLC", null, true)]
+    [InlineData(TipoSobra.ChaveRegistro, @"HKCU\Software", null, false)]
+    [InlineData(TipoSobra.ChaveRegistro, @"HKLM\SOFTWARE\WOW6432Node", null, false)]
+    [InlineData(TipoSobra.ChaveRegistro, @"HKLM\SOFTWARE\Microsoft\Windows", null, false)]
+    [InlineData(TipoSobra.ChaveRegistro, @"HKLM\SYSTEM\CurrentControlSet", null, false)]
+    [InlineData(TipoSobra.ChaveRegistro, @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\vlc.exe", null, true)]
+    [InlineData(TipoSobra.ChaveRegistro, @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\", null, false)]
+    [InlineData(TipoSobra.ValorRegistro, @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "ABSOL", true)]
+    [InlineData(TipoSobra.ValorRegistro, @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run", "", false)]
+    [InlineData(TipoSobra.ValorRegistro, @"HKCU\Software\Outro", "ABSOL", false)]
+    [InlineData(TipoSobra.Servico, @"HKLM\SYSTEM\CurrentControlSet\Services\Absol", null, true)]
+    [InlineData(TipoSobra.Servico, @"HKLM\SYSTEM\CurrentControlSet\Services\", null, false)]
+    [InlineData(TipoSobra.Tarefa, @"\AbsolUpdate", null, true)]
+    [InlineData(TipoSobra.Tarefa, @"\Microsoft\Windows\Defrag", null, false)]
+    public void TravaFinal(TipoSobra tipo, string local, string? valor, bool pode) =>
+        Assert.Equal(pode, AvaliadorDeSobras.PodeRemover(new(tipo, local, "", true, valor)));
+
+    [Fact]
+    public void EnxugaItensRepetidosEInternos()
+    {
+        Sobra S(TipoSobra t, string l, bool certa = true) => new(t, l, "", certa);
+        var r = AvaliadorDeSobras.Enxugar([S(TipoSobra.Pasta, @"C:\A\B"), S(TipoSobra.Pasta, @"C:\A\B\C"), S(TipoSobra.Pasta, @"c:\a\b"),
+            S(TipoSobra.Atalho, @"C:\A\B\x.lnk"), S(TipoSobra.Pasta, @"C:\A", false)]);
+        Assert.Equal([@"C:\A\B", @"C:\A"], r.Select(s => s.Local));
+    }
 }

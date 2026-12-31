@@ -86,7 +86,11 @@ public partial class JanelaDesinstalar : Window
         Barra.Visibility = BotaoPular.Visibility = Visibility.Collapsed;
         BotaoFechar.Content = "Fechar";
         BotaoFechar.IsEnabled = true;
+        if (_itens.Any(i => i.Estado == Estado.Removido)) BotaoSobras.Visibility = Visibility.Visible;
     }
+
+    void Sobras_Click(object s, RoutedEventArgs e) =>
+        new JanelaSobras(_itens.Where(i => i.Estado == Estado.Removido).Select(i => i.Item.Programa).ToList()) { Owner = this }.ShowDialog();
 
     void Pular_Click(object s, RoutedEventArgs e) => _espera.Cancel();
 

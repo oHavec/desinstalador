@@ -1,7 +1,7 @@
 # Desinstalador
 
 App para Windows 11 que lista os programas instalados, diz o que pode e o que não pode ser apagado e mostra o último uso.
-A versão atual (etapa 2) desinstala os programas marcados pelo desinstalador oficial, com ponto de restauração antes. Nada sai do computador.
+A versão atual (etapa 3) desinstala os programas marcados pelo desinstalador oficial, com ponto de restauração antes. Depois procura as sobras, mostra para conferência e guarda um backup do que remove. Nada sai do computador.
 
 - `src/Core`: classificação, último uso e regras de pastas (sem dependência do Windows, coberto por testes)
 - `src/App`: janela WPF e leitura do registro, da Microsoft Store e do histórico de uso

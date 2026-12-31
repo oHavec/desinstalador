@@ -186,7 +186,9 @@
     </Border>
 
     <DockPanel Grid.Row="3" Margin="2,12,2,0">
-      <Button x:Name="BotaoDesinstalar" DockPanel.Dock="Right" Content="Desinstalar marcados" Padding="18,8" FontWeight="SemiBold" IsEnabled="False" Click="Desinstalar_Click"/>
+      <Button x:Name="BotaoDesinstalar" DockPanel.Dock="Right" Margin="8,0,0,0" Content="Desinstalar marcados" Padding="18,8" FontWeight="SemiBold" IsEnabled="False" Click="Desinstalar_Click"/>
+      <Button x:Name="BotaoSobras" DockPanel.Dock="Right" Content="Limpar sobras" Padding="14,8" Click="Sobras_Click"
+              ToolTip="Procura o que ficou dos programas que você desinstalou por aqui"/>
       <Button x:Name="BotaoLimpar" DockPanel.Dock="Right" Content="Desmarcar todos" Padding="14,8" Margin="0,0,8,0" IsEnabled="False" Click="Desmarcar_Click"/>
       <TextBlock x:Name="Marcados" VerticalAlignment="Center" Text="Nenhum programa marcado" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
     </DockPanel>

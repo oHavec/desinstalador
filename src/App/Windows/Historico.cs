@@ -23,4 +23,27 @@ static class Historico
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
+
+    /// <summary>Programas já desinstalados pelo app, do mais recente para o mais antigo.</summary>
+    public static List<Programa> Desinstalados()
+    {
+        var lista = new Dictionary<string, Programa>();
+        try
+        {
+            foreach (var linha in File.Exists(Arquivo) ? File.ReadLines(Arquivo) : [])
+                try
+                {
+                    var r = JsonDocument.Parse(linha).RootElement;
+                    string? T(string nome) => r.TryGetProperty(nome, out var v) ? v.GetString() : null;
+                    if (T("Id") is not { } id || T("Nome") is not { Length: > 0 } nome) continue;
+                    lista.Remove(id);
+                    if (T("Estado") != nameof(Estado.Removido)) continue;
+                    lista[id] = new() { Id = id, Nome = nome, Fabricante = T("Fabricante"), Pasta = T("Pasta"), FamiliaPacote = T("FamiliaPacote"),
+                        Origem = T("FamiliaPacote") is null ? Origem.Comum : Origem.Loja };
+                }
+                catch (Exception e) when (e is JsonException or InvalidOperationException) { }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        return lista.Values.Reverse().ToList();
+    }
 }

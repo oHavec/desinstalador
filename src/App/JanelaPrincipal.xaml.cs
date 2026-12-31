@@ -168,6 +168,8 @@ public partial class JanelaPrincipal : Window
         e.Handled = true;
     }
 
+    void Sobras_Click(object s, RoutedEventArgs e) => new JanelaSobras(Historico.Desinstalados()) { Owner = this }.ShowDialog();
+
     void Desmarcar_Click(object s, RoutedEventArgs e) => _itens.ForEach(i => i.Marcado = false);
 
     async void Desinstalar_Click(object s, RoutedEventArgs e)

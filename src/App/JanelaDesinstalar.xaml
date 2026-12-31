@@ -13,6 +13,7 @@
     <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
       <Button x:Name="BotaoPular" Content="Não esperar por este" Padding="14,8" Visibility="Collapsed" Click="Pular_Click"/>
       <Button x:Name="BotaoIniciar" DockPanel.Dock="Right" Content="Desinstalar" Padding="18,8" FontWeight="SemiBold" Margin="8,0,0,0" Click="Iniciar_Click"/>
+      <Button x:Name="BotaoSobras" DockPanel.Dock="Right" Content="Procurar sobras" Padding="18,8" FontWeight="SemiBold" Margin="8,0,0,0" Visibility="Collapsed" Click="Sobras_Click"/>
       <Button x:Name="BotaoFechar" DockPanel.Dock="Right" Content="Cancelar" Padding="14,8" IsCancel="True" Click="Fechar_Click"/>
     </DockPanel>
 
