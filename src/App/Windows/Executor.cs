@@ -9,7 +9,7 @@ namespace Desinstalador.Windows;
 
 public enum Estado { NaFila, Rodando, Removido, Pendente, Falhou, Pulado }
 
-public record Resultado(Estado Estado, string Texto, bool Reiniciar = false);
+public record Resultado(Estado Estado, string Texto, bool Reiniciar = false, bool PodeForcar = false);
 
 /// <summary>Roda o desinstalador oficial de um programa e confere no Windows se ele saiu mesmo.</summary>
 static class Executor
@@ -33,7 +33,7 @@ static class Executor
     {
         if (!LeitorRegistro.AindaRegistrado(p.Id)) return new(Estado.Removido, "Já não estava instalado.");
         if (MontadorDeComando.Montar(p, semJanelas, Localizar) is not { } c)
-            return new(Estado.Falhou, "O desinstalador dele não existe mais. Fica para a remoção forçada, na etapa 4.");
+            return new(Estado.Falhou, "O desinstalador dele não existe mais. Use a remoção forçada.", PodeForcar: true);
 
         var inicio = DateTime.UtcNow.AddSeconds(-1);
         using var processo = Process.Start(new ProcessStartInfo(c.Executavel, c.Argumentos)
@@ -66,7 +66,7 @@ static class Executor
         if (codigo is 1602 or 1223) return new(Estado.Pendente, "Cancelado no desinstalador.");
         return new(Estado.Pendente, c.Argumentos.Contains("://")
             ? "Termine na janela que abriu e depois clique em Atualizar lista."
-            : "Continua instalado. A desinstalação foi cancelada ou não terminou" + (codigo != 0 ? $" (código {codigo})." : "."));
+            : "Continua instalado. A desinstalação foi cancelada ou não terminou" + (codigo != 0 ? $" (código {codigo})." : "."), PodeForcar: !c.Argumentos.Contains("://"));
     }
 
     static int Codigo(Process p) { try { return p.ExitCode; } catch (InvalidOperationException) { return 0; } }

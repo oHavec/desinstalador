@@ -170,6 +170,13 @@ public partial class JanelaPrincipal : Window
 
     void Sobras_Click(object s, RoutedEventArgs e) => new JanelaSobras(Historico.Desinstalados()) { Owner = this }.ShowDialog();
 
+    async void Monitorar_Click(object s, RoutedEventArgs e)
+    {
+        var janela = new JanelaMonitorar { Owner = this };
+        janela.ShowDialog();
+        if (janela.Instalou) await Carregar();
+    }
+
     void Desmarcar_Click(object s, RoutedEventArgs e) => _itens.ForEach(i => i.Marcado = false);
 
     async void Desinstalar_Click(object s, RoutedEventArgs e)

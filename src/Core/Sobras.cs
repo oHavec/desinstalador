@@ -59,7 +59,7 @@ public class AvaliadorDeSobras
         return c.Contains(_nome) || (_nome.Contains(c) && !_fabricante.Contains(c));
     }
 
-    static bool Protegido(string nome) =>
+    public static bool Protegido(string nome) =>
         Protegidos.Any(p => nome.Equals(p, StringComparison.OrdinalIgnoreCase)
             || (p is "microsoft" or "windows" or "regid" && nome.StartsWith(p, StringComparison.OrdinalIgnoreCase)));
 
@@ -97,6 +97,18 @@ public class AvaliadorDeSobras
         Pasta is null || Pastas.Normalizar(arquivo) is not { } a || a.Split('\\').Contains("..") || !Pastas.Contem(Pasta, a) ? Ligacao.Nenhuma
         : PastaCerta ? Ligacao.Certa : Ligacao.Duvidosa;
 
+    /// <summary>É a entrada que faz o programa aparecer na lista de instalados.</summary>
+    public static bool EhRegistroDeInstalacao(Sobra s) =>
+        s.Tipo == TipoSobra.ChaveRegistro && s.Local.Contains(@"\Microsoft\Windows\CurrentVersion\Uninstall\", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Caminho no registro da entrada de um programa comum, a partir do Id lido na lista.</summary>
+    public static Sobra RegistroDeInstalacao(string id)
+    {
+        var i = id.IndexOf('|');
+        var raiz = id[..i] switch { "HKLM64" => @"HKLM\SOFTWARE", "HKLM32" => @"HKLM\SOFTWARE\WOW6432Node", _ => @"HKCU\Software" };
+        return new(TipoSobra.ChaveRegistro, $@"{raiz}\Microsoft\Windows\CurrentVersion\Uninstall\{id[(i + 1)..]}", "Faz o programa aparecer na lista. Sai por último.", true);
+    }
+
     /// <summary>Tira repetições e itens que já estão dentro de outro da lista.</summary>
     public static List<Sobra> Enxugar(IEnumerable<Sobra> sobras)
     {
@@ -122,6 +134,7 @@ public class AvaliadorDeSobras
                 var raiz = partes.Length > 2 && partes[2].Equals("WOW6432Node", StringComparison.OrdinalIgnoreCase) ? 3 : 2;
                 if (partes[0] is not ("HKCU" or "HKLM") || partes.Length <= raiz || !partes[1].Equals("Software", StringComparison.OrdinalIgnoreCase)) return false;
                 if (s.Local.Contains(@"\CurrentVersion\App Paths\", StringComparison.OrdinalIgnoreCase)) return partes.Length == raiz + 5;
+                if (EhRegistroDeInstalacao(s)) return partes.Length == raiz + 5;
                 return !Protegido(partes[raiz]) && !Protegido(partes[^1]);
             case TipoSobra.ValorRegistro:
                 return !string.IsNullOrEmpty(s.Valor) && partes[^1].ToLowerInvariant() is "run" or "runonce";

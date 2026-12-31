@@ -123,7 +123,7 @@ public class Backup
         }
     }
 
-    static bool AindaExiste(Sobra s)
+    public static bool AindaExiste(Sobra s)
     {
         switch (s.Tipo)
         {

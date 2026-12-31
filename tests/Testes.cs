@@ -280,4 +280,28 @@ public class Testes
             S(TipoSobra.Atalho, @"C:\A\B\x.lnk"), S(TipoSobra.Pasta, @"C:\A", false)]);
         Assert.Equal([@"C:\A\B", @"C:\A"], r.Select(s => s.Local));
     }
+
+    [Theory]
+    [InlineData("HKLM64|App_is1", @"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\App_is1", true)]
+    [InlineData("HKLM32|{1}", @"HKLM\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\{1}", true)]
+    [InlineData("HKCU|x", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\x", true)]
+    [InlineData("HKCU|", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\", false)]
+    [InlineData(@"HKCU|x\y", @"HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall\x\y", false)]
+    public void RemocaoForcadaTiraSoAEntradaDoPrograma(string id, string local, bool pode)
+    {
+        var s = AvaliadorDeSobras.RegistroDeInstalacao(id);
+        Assert.Equal(local, s.Local);
+        Assert.True(AvaliadorDeSobras.EhRegistroDeInstalacao(s));
+        Assert.Equal(pode, AvaliadorDeSobras.PodeRemover(s));
+    }
+
+    [Fact]
+    public void MonitoramentoVeSoONovo()
+    {
+        Sobra S(string l, TipoSobra t = TipoSobra.Pasta) => new(t, l, "", false);
+        HashSet<Sobra> antes = [S(@"C:\ProgramData\Velho")];
+        HashSet<Sobra> depois = [S(@"C:\ProgramData\Velho"), S(@"C:\ProgramData\Velho\Novo"), S(@"C:\ProgramData\App"), S(@"C:\ProgramData\App\sub"),
+            S(@"C:\ProgramData\Microsoft"), S(@"\Microsoft\Windows\X", TipoSobra.Tarefa)];
+        Assert.Equal([@"C:\ProgramData\App", @"C:\ProgramData\Velho\Novo"], Monitoramento.Novidades(antes, depois).Select(s => s.Local));
+    }
 }

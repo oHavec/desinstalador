@@ -190,6 +190,8 @@
       <Button x:Name="BotaoSobras" DockPanel.Dock="Right" Content="Limpar sobras" Padding="14,8" Click="Sobras_Click"
               ToolTip="Procura o que ficou dos programas que você desinstalou por aqui"/>
       <Button x:Name="BotaoLimpar" DockPanel.Dock="Right" Content="Desmarcar todos" Padding="14,8" Margin="0,0,8,0" IsEnabled="False" Click="Desmarcar_Click"/>
+      <Button x:Name="BotaoMonitorar" DockPanel.Dock="Right" Content="Monitorar instalação" Padding="14,8" Margin="0,0,8,0" Click="Monitorar_Click"
+              ToolTip="Anota o que um programa novo cria, para depois remover com mais precisão"/>
       <TextBlock x:Name="Marcados" VerticalAlignment="Center" Text="Nenhum programa marcado" FontWeight="SemiBold" Foreground="{StaticResource Tinta}"/>
     </DockPanel>
   </Grid>

@@ -1,0 +1,23 @@
+<Window x:Class="Desinstalador.JanelaMonitorar"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Monitorar instalação" Width="600" Height="420" MinWidth="520" MinHeight="320" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource Fundo}" Foreground="{StaticResource Tinta}" FontFamily="Segoe UI" FontSize="13" Language="pt-BR" Closing="Fechando">
+  <DockPanel Margin="24,20,24,18">
+    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <TextBlock x:Name="Titulo" FontSize="20" FontWeight="SemiBold" Text="Monitorar uma instalação"/>
+      <TextBlock x:Name="Situacao" Foreground="{StaticResource Suave}" TextWrapping="Wrap" Margin="0,4,0,0"
+                 Text="O app anota o que existe antes e depois de instalar. Assim, quando você desinstalar esse programa, a limpeza encontra mais sobras. Evite instalar outra coisa ao mesmo tempo."/>
+      <ProgressBar x:Name="Barra" Height="4" Margin="0,12,0,0" IsIndeterminate="True" Visibility="Collapsed"/>
+    </StackPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
+      <Button x:Name="BotaoFechar" Content="Cancelar" Padding="14,8" IsCancel="True"/>
+      <Button x:Name="BotaoTerminei" DockPanel.Dock="Right" Content="Terminei de instalar" Padding="18,8" FontWeight="SemiBold" Visibility="Collapsed" Click="Terminei_Click"/>
+      <Button x:Name="BotaoEscolher" DockPanel.Dock="Right" Content="Escolher instalador" Padding="18,8" FontWeight="SemiBold" Margin="8,0,0,0" Click="Escolher_Click"/>
+      <Button x:Name="BotaoEu" DockPanel.Dock="Right" Content="Eu mesmo abro" Padding="14,8" Click="Eu_Click"/>
+    </DockPanel>
+    <Border Background="{StaticResource Painel}" BorderBrush="{StaticResource Linha}" BorderThickness="1" CornerRadius="8">
+      <ListBox x:Name="Lista" Background="Transparent" BorderThickness="0" Padding="6"/>
+    </Border>
+  </DockPanel>
+</Window>

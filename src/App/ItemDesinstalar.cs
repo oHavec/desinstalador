@@ -15,6 +15,7 @@ public class ItemDesinstalar(ItemPrograma item) : INotifyPropertyChanged
         item.Classe == Classe.Cuidado ? "Cuidado: " + item.Motivo : null,
         item.Confianca == Confianca.EmUso ? "Está aberto agora: salve o que estiver fazendo nele." : null,
     }.Where(s => s is not null)) is { Length: > 0 } aviso ? aviso : "Pronto para desinstalar.";
+    public bool PodeForcar { get; set; }
     public bool TemAviso { get; } = item.Classe == Classe.Cuidado || item.Confianca == Confianca.EmUso;
 
     public void Mudar(Estado estado, string texto)

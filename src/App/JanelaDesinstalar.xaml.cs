@@ -46,6 +46,7 @@ public partial class JanelaDesinstalar : Window
                 Executou = true;
                 _espera = new();
                 var r = await Executor.Desinstalar(i.Item.Programa, i.Item.Classe, SemJanelas.IsChecked == true, _espera.Token);
+                i.PodeForcar = r.PodeForcar;
                 i.Mudar(r.Estado, r.Texto);
                 Historico.Gravar(i.Item.Programa, r);
                 reiniciar |= r.Reiniciar;
@@ -87,10 +88,17 @@ public partial class JanelaDesinstalar : Window
         BotaoFechar.Content = "Fechar";
         BotaoFechar.IsEnabled = true;
         if (_itens.Any(i => i.Estado == Estado.Removido)) BotaoSobras.Visibility = Visibility.Visible;
+        if (_itens.Any(i => i.PodeForcar)) BotaoForcar.Visibility = Visibility.Visible;
     }
 
     void Sobras_Click(object s, RoutedEventArgs e) =>
         new JanelaSobras(_itens.Where(i => i.Estado == Estado.Removido).Select(i => i.Item.Programa).ToList()) { Owner = this }.ShowDialog();
+
+    void Forcar_Click(object s, RoutedEventArgs e)
+    {
+        BotaoForcar.Visibility = Visibility.Collapsed;
+        new JanelaSobras(_itens.Where(i => i.PodeForcar).Select(i => i.Item.Programa).ToList(), forcar: true) { Owner = this }.ShowDialog();
+    }
 
     void Pular_Click(object s, RoutedEventArgs e) => _espera.Cancel();
 
