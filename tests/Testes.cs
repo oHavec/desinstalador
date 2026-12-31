@@ -196,4 +196,12 @@ public class Testes
         Assert.Equal(final, File.ReadAllText(destino));
         Directory.Delete(pasta, true);
     }
+
+    [Theory]
+    [InlineData(@"\\?\Volume{8b0a}\:Windows(C%3A)", true)]
+    [InlineData(@"\\?\Volume{8b0a}\:(C:)", true)]
+    [InlineData(@"\\?\Volume{8b0a}\:Dados(D%3A)", false)]
+    [InlineData(null, false)]
+    public void ReconheceProtecaoDoDisco(string? disco, bool esperado) =>
+        Assert.Equal(esperado, ProtecaoDoSistema.Protege(disco is null ? null : [disco], 'C'));
 }

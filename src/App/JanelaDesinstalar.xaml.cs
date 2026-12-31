@@ -8,7 +8,7 @@ public partial class JanelaDesinstalar : Window
 {
     readonly List<ItemDesinstalar> _itens;
     CancellationTokenSource _espera = new();
-    bool _rodando, _parar;
+    bool _rodando, _parar, _semPonto;
 
     /// <summary>Algum desinstalador chegou a ser aberto, então a lista principal precisa ser relida.</summary>
     public bool Executou { get; private set; }
@@ -53,6 +53,7 @@ public partial class JanelaDesinstalar : Window
             }
             var ok = _itens.Count(i => i.Estado == Estado.Removido);
             Encerrar((ok == _itens.Count ? "Tudo certo." : "Veja abaixo o que ficou pendente.")
+                + (_semPonto ? " Foi feito sem ponto de restauração." : "")
                 + (reiniciar ? " Reinicie o Windows para concluir." : ""),
                 ok == 1 ? "1 programa desinstalado" : $"{ok} programas desinstalados");
         }
@@ -63,10 +64,18 @@ public partial class JanelaDesinstalar : Window
     {
         Titulo.Text = "Criando o ponto de restauração";
         Situacao.Text = "Isso pode levar alguns minutos.";
-        var erro = await Task.Run(() => PontoRestauracao.Criar("Antes de desinstalar programas"));
+        string? erro = null;
+        if (Environment.IsPrivilegedProcess && PontoRestauracao.Desligada())
+        {
+            var ligar = MessageBox.Show(this,
+                "A Proteção do Sistema está desligada, e sem ela o Windows não cria pontos de restauração.\n\nQuer ligar agora? Ela usa uma parte do disco para guardar os pontos.",
+                "Ligar a proteção?", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+            erro = ligar ? await Task.Run(PontoRestauracao.Ligar) : "A Proteção do Sistema continua desligada.";
+        }
+        erro ??= await Task.Run(() => PontoRestauracao.Criar("Antes de desinstalar programas"));
         if (_parar) return false;
-        return erro is null || MessageBox.Show(this,
-            erro + "\n\nPara ligar a proteção, procure \"Criar um ponto de restauração\" no menu Iniciar.\n\nQuer desinstalar mesmo assim, sem o ponto?",
+        _semPonto = erro is not null;
+        return erro is null || MessageBox.Show(this, erro + "\n\nQuer desinstalar mesmo assim, sem o ponto?",
             "Ponto de restauração não criado", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
     }
 
