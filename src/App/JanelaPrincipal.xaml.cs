@@ -170,6 +170,10 @@ public partial class JanelaPrincipal : Window
 
     void Sobras_Click(object s, RoutedEventArgs e) => new JanelaSobras(Historico.Desinstalados()) { Owner = this }.ShowDialog();
 
+    void Discos_Click(object s, RoutedEventArgs e) => new JanelaDiscos { Owner = this }.ShowDialog();
+
+    void Mapa_Click(object s, RoutedEventArgs e) => new JanelaMapa { Owner = this }.ShowDialog();
+
     async void Monitorar_Click(object s, RoutedEventArgs e)
     {
         var janela = new JanelaMonitorar { Owner = this };

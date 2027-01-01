@@ -7,7 +7,7 @@ using global::Windows.Management.Deployment;
 
 namespace Desinstalador.Windows;
 
-public enum Estado { NaFila, Rodando, Removido, Pendente, Falhou, Pulado }
+public enum Estado { NaFila, Rodando, Removido, Pendente, Falhou, Pulado, Pronto }
 
 public record Resultado(Estado Estado, string Texto, bool Reiniciar = false, bool PodeForcar = false);
 

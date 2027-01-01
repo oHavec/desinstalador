@@ -1,7 +1,7 @@
 <Window x:Class="Desinstalador.JanelaPrincipal"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Desinstalador" Width="1240" Height="780" MinWidth="1020" MinHeight="500"
+        Title="Desinstalador" Width="1240" Height="780" MinWidth="1100" MinHeight="500"
         WindowStartupLocation="CenterScreen" Background="{StaticResource Fundo}" FontFamily="Segoe UI" FontSize="13" Language="pt-BR">
   <Window.Resources>
 
@@ -27,56 +27,6 @@
         </Setter.Value>
       </Setter>
     </Style>
-
-    <Style x:Key="Cabecalho" TargetType="DataGridColumnHeader">
-      <Setter Property="Background" Value="{StaticResource Painel}"/>
-      <Setter Property="Foreground" Value="{StaticResource Suave}"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="FontSize" Value="12"/>
-      <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="DataGridColumnHeader">
-            <Grid Background="{TemplateBinding Background}">
-              <Border BorderBrush="{StaticResource Linha}" BorderThickness="0,0,0,1" Padding="8,10">
-                <StackPanel Orientation="Horizontal">
-                  <ContentPresenter/>
-                  <TextBlock x:Name="Seta" Margin="5,0,0,0"/>
-                </StackPanel>
-              </Border>
-              <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Width="6" Cursor="SizeWE" Opacity="0"/>
-            </Grid>
-            <ControlTemplate.Triggers>
-              <Trigger Property="SortDirection" Value="Ascending"><Setter TargetName="Seta" Property="Text" Value="▲"/></Trigger>
-              <Trigger Property="SortDirection" Value="Descending"><Setter TargetName="Seta" Property="Text" Value="▼"/></Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <Style x:Key="Celula" TargetType="DataGridCell">
-      <Setter Property="Foreground" Value="{StaticResource Tinta}"/>
-      <Setter Property="Template">
-        <Setter.Value>
-          <ControlTemplate TargetType="DataGridCell">
-            <Border Padding="8,8" Background="Transparent"><ContentPresenter VerticalAlignment="Center"/></Border>
-          </ControlTemplate>
-        </Setter.Value>
-      </Setter>
-    </Style>
-
-    <Style x:Key="LinhaLista" TargetType="DataGridRow">
-      <Setter Property="Background" Value="{StaticResource Painel}"/>
-      <Setter Property="BorderBrush" Value="{StaticResource Linha}"/>
-      <Setter Property="BorderThickness" Value="0,0,0,1"/>
-      <Setter Property="AutomationProperties.Name" Value="{Binding Nome}"/>
-      <Style.Triggers>
-        <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#1B2430"/></Trigger>
-        <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{StaticResource Realce}"/></Trigger>
-        <DataTrigger Binding="{Binding Marcado}" Value="True"><Setter Property="Background" Value="{StaticResource Realce}"/></DataTrigger>
-      </Style.Triggers>
-    </Style>
   </Window.Resources>
 
   <Grid Margin="24,20,24,16">
@@ -86,11 +36,13 @@
 
     <DockPanel>
       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-      <Grid Width="260" Margin="0,0,8,0">
+      <Grid Width="220" Margin="0,0,8,0">
         <TextBox x:Name="Busca" Padding="10,7" VerticalContentAlignment="Center" TextChanged="Busca_Mudou" AutomationProperties.Name="Buscar programa"/>
         <TextBlock x:Name="DicaBusca" Text="Buscar por nome ou fabricante" Foreground="{StaticResource Suave}" Margin="13,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
       </Grid>
         <Button x:Name="BotaoReiniciar" Padding="14,7" Margin="0,0,8,0" FontWeight="SemiBold" Visibility="Collapsed" Click="Reiniciar_Click"/>
+        <Button Content="Otimizar discos" Padding="14,7" Margin="0,0,8,0" Click="Discos_Click"/>
+        <Button Content="Mapa de pastas" Padding="14,7" Margin="0,0,8,0" Click="Mapa_Click" ToolTip="Mostra quanto cada pasta ocupa, da maior para a menor"/>
         <Button x:Name="BotaoAtualizar" Content="Atualizar lista" Padding="14,7" Margin="0,0,8,0" Click="Atualizar_Click"/>
         <Button x:Name="BotaoExportar" Content="Exportar lista" Padding="14,7" Click="Exportar_Click"/>
       </StackPanel>

@@ -1,0 +1,68 @@
+<Window x:Class="Desinstalador.JanelaMapa"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Mapa de pastas" Width="1140" Height="740" MinWidth="900" MinHeight="460" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource Fundo}" Foreground="{StaticResource Tinta}" FontFamily="Segoe UI" FontSize="13" Language="pt-BR" Closing="Fechando">
+  <DockPanel Margin="24,20,24,18">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14">
+      <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+        <ComboBox x:Name="Discos" MinWidth="190" Margin="0,0,8,0" VerticalContentAlignment="Center" DisplayMemberPath="Texto" AutomationProperties.Name="Disco" SelectionChanged="Disco_Mudou"/>
+        <Button x:Name="BotaoPasta" Content="Escolher pasta" Padding="14,7" Margin="0,0,8,0" Click="Pasta_Click"/>
+        <Button x:Name="BotaoLer" Content="Ler de novo" Padding="14,7" Click="Ler_Click"/>
+      </StackPanel>
+      <StackPanel Margin="0,0,16,0">
+        <TextBlock Text="Mapa de pastas" FontSize="20" FontWeight="SemiBold"/>
+        <TextBlock x:Name="Situacao" Foreground="{StaticResource Suave}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+        <ProgressBar x:Name="Barra" Height="4" Margin="0,8,0,0" IsIndeterminate="True" Visibility="Collapsed"/>
+      </StackPanel>
+    </DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+      <Button Content="Fechar" Padding="14,8" IsCancel="True" DockPanel.Dock="Left" Margin="0,0,16,0"/>
+      <Button x:Name="BotaoApagar" DockPanel.Dock="Right" Content="Mover para a Lixeira" Padding="18,8" FontWeight="SemiBold" IsEnabled="False" Click="Apagar_Click"/>
+      <Button DockPanel.Dock="Right" Content="Abrir a Lixeira" Padding="14,8" Margin="0,0,8,0" Click="Lixeira_Click" ToolTip="O espaço só é liberado quando você esvazia a Lixeira"/>
+      <Button x:Name="BotaoExplorador" DockPanel.Dock="Right" Content="Abrir no Explorador" Padding="14,8" Margin="0,0,8,0" IsEnabled="False" Click="Explorador_Click"/>
+      <TextBlock x:Name="Marcados" VerticalAlignment="Center" FontWeight="SemiBold" Text="Nada marcado" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+    <Border Background="{StaticResource Painel}" BorderBrush="{StaticResource Linha}" BorderThickness="1" CornerRadius="8" Padding="1">
+      <DataGrid x:Name="Lista" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="True" CanUserSortColumns="False"
+                CanUserReorderColumns="False" HeadersVisibility="Column" GridLinesVisibility="None" BorderThickness="0" Background="{StaticResource Painel}"
+                SelectionMode="Single" ColumnHeaderStyle="{StaticResource Cabecalho}" CellStyle="{StaticResource Celula}" RowStyle="{StaticResource LinhaLista}"
+                EnableRowVirtualization="True" VirtualizingPanel.ScrollUnit="Pixel" PreviewKeyDown="Lista_Tecla" MouseDoubleClick="Lista_Duplo" SelectionChanged="Lista_Selecao">
+        <DataGrid.Columns>
+          <DataGridTemplateColumn Width="44" CanUserResize="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+            <CheckBox IsChecked="{Binding Marcado, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding PodeMarcar}" MinWidth="0"
+                      HorizontalAlignment="Center" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nome, StringFormat=Marcar {0}}"/>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          <DataGridTemplateColumn Header="Pasta ou arquivo" Width="3*" MinWidth="260"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+            <DockPanel Margin="{Binding Recuo}" Background="Transparent">
+              <Border Width="24" Background="Transparent" Cursor="Hand" MouseLeftButtonDown="Seta_Click">
+                <TextBlock Text="{Binding Seta}" FontSize="10" Foreground="{StaticResource Suave}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              </Border>
+              <TextBlock Text="{Binding Icone}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="{StaticResource Suave}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+              <TextBlock Text="{Binding Nome}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Nome}" VerticalAlignment="Center"/>
+            </DockPanel>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          <DataGridTextColumn Header="Tamanho" Width="95" Binding="{Binding Tamanho, Mode=OneWay}"/>
+          <DataGridTemplateColumn Header="Parte da pasta" Width="150"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+            <DockPanel>
+              <TextBlock DockPanel.Dock="Right" Width="38" TextAlignment="Right" Text="{Binding ParteTexto}" FontSize="12" Foreground="{StaticResource Suave}"/>
+              <ProgressBar Value="{Binding Parte, Mode=OneWay}" Height="6" VerticalAlignment="Center"/>
+            </DockPanel>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+          <DataGridTextColumn Header="Arquivos" Width="85" Binding="{Binding Arquivos, Mode=OneWay}"/>
+          <DataGridTemplateColumn Header="Classificação" Width="3*" MinWidth="240"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+            <StackPanel>
+              <TextBlock x:Name="Etiqueta" Text="{Binding ClasseTexto}" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource Verde}"/>
+              <TextBlock Text="{Binding Motivo}" FontSize="12" Foreground="{StaticResource Suave}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Motivo}"/>
+            </StackPanel>
+            <DataTemplate.Triggers>
+              <DataTrigger Binding="{Binding Classe}" Value="{x:Null}"><Setter TargetName="Etiqueta" Property="Visibility" Value="Collapsed"/></DataTrigger>
+              <DataTrigger Binding="{Binding Classe}" Value="Cuidado"><Setter TargetName="Etiqueta" Property="Foreground" Value="{StaticResource Ambar}"/></DataTrigger>
+              <DataTrigger Binding="{Binding Classe}" Value="NaoApagar"><Setter TargetName="Etiqueta" Property="Foreground" Value="{StaticResource Vermelho}"/></DataTrigger>
+            </DataTemplate.Triggers>
+          </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        </DataGrid.Columns>
+      </DataGrid>
+    </Border>
+  </DockPanel>
+</Window>
